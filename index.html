@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AZ-104: Azure Identity & Access Management (Presentation Mode)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;500;600;700&family=Sarabun:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <style>
+        * { box-sizing: border-box; }
+        p { margin: 0; margin-bottom: 15px; }
+
+        body {
+            background-color: #1e293b; /* Dark background for presentation mode */
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden; /* Prevent scrolling */
+            font-family: 'Sarabun', sans-serif;
+        }
+
+        #presentation-area {
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            height: 100%;
+        }
+
+        .slide-container {
+            display: none; /* Hidden by default */
+            align-items: center;
+            background-color: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+            flex-direction: column;
+            height: 720px;
+            justify-content: center;
+            padding: 60px;
+            position: absolute;
+            width: 1280px;
+            opacity: 0;
+            transform-origin: center center;
+            transition: opacity 0.4s ease-in-out;
+        }
+
+        .slide-container.active {
+            display: flex; /* Show only active slide */
+            opacity: 1;
+            z-index: 10;
+        }
+
+        .slide-container::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 8px;
+            background: linear-gradient(90deg, #005088, #11caa0);
+            z-index: 0;
+            border-top-left-radius: 12px;
+            border-top-right-radius: 12px;
+        }
+        
+        .slide-container > * { position: relative; z-index: 1; width: 100%; }
+
+        .slide-container h1, .slide-container h2, .slide-container h3, .slide-container th {
+            color: #005088;
+            font-family: 'Kanit', sans-serif;
+            font-weight: 500;
+            margin: 0;
+        }
+
+        .slide-container p, .slide-container li, .slide-container td {
+            color: #334155;
+            font-family: 'Sarabun', sans-serif;
+        }
+
+        .slide-container h1 { font-size: 60px; line-height: 1.2; text-align: center; }
+        
+        .slide-container .slide-title {
+            font-size: 40px;
+            margin-bottom: 30px;
+            text-align: left;
+            width: 100%;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 10px;
+        }
+
+        .slide-container h3 { font-size: 28px; margin-bottom: 15px; color: #005088; }
+        
+        .slide-container p, .slide-container li, .slide-container td { font-size: 22px; line-height: 1.5; }
+        .slide-container .subtitle { font-size: 26px; color: #475569; font-weight: 400; margin-top: 20px; text-align: center;}
+        
+        .slide-container .content-area {
+            align-items: center;
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+            justify-content: flex-start;
+            width: 100%;
+        }
+
+        .title-layout { text-align: center; max-width: 1000px; margin: 0 auto;}
+        .section-title-layout {
+            align-items: center;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            justify-content: center;
+            text-align: center;
+            width: 100%;
+        }
+        .section-title-layout h2 { font-size: 60px; margin-bottom: 20px; color: #005088; }
+        .section-title-layout p { font-size: 28px; max-width: 800px; color: #475569;}
+        .section-title-layout hr {
+            background: linear-gradient(90deg, #005088, #11caa0);
+            border: none;
+            height: 6px;
+            margin: 30px auto;
+            width: 120px;
+            border-radius: 3px;
+        }
+
+        .two-column { align-items: stretch; display: grid; grid-template-columns: 1fr 1fr; gap: 40px; width: 100%; }
+        .two-column.tiled > div { background-color: #f8fafc; border-radius: 12px; border: 1px solid #e2e8f0; padding: 40px; display: flex; flex-direction: column; }
+        .tiled-content { align-items: stretch; display: flex; gap: 40px; width: 100%; justify-content: center; }
+        .tile { align-items: flex-start; background-color: #f8fafc; border-radius: 12px; border: 1px solid #e2e8f0; display: flex; flex-direction: column; flex: 1; padding: 30px; text-align: left; }
+        .tile .icon { color: #11caa0; font-size: 40px; margin-bottom: 20px; align-self: center; }
+
+        ul { list-style: none; margin: 0; padding: 0; }
+        .bullet-list li { position: relative; padding-left: 30px; margin-bottom: 15px; }
+        .bullet-list li::before {
+            content: '\f054'; font-family: 'Font Awesome 6 Free'; font-weight: 900;
+            position: absolute; left: 0; top: 5px; color: #11caa0; font-size: 16px;
+        }
+
+        .table-layout { width: 100%; }
+        .table-layout table { border-collapse: collapse; width: 100%; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+        .table-layout th, .table-layout td { border-bottom: 1px solid #e2e8f0; padding: 16px 20px; text-align: left; vertical-align: top; }
+        .table-layout th { background-color: #005088; color: #ffffff; font-size: 22px; }
+        .table-layout tr:nth-child(even) { background-color: #f8fafc; }
+        .table-layout tr:last-child td { border-bottom: none; }
+        .table-layout td strong { color: #005088; font-weight: 600;}
+
+        .arch-diagram { display: flex; width: 100%; gap: 20px; height: 480px; }
+        .arch-box { border: 2px dashed #94a3b8; border-radius: 12px; padding: 20px; flex: 1; display: flex; flex-direction: column; background-color: #f8fafc; }
+        .arch-box.entra { border-color: #005088; background-color: #f0f6ff; }
+        .arch-box.azure { border-color: #11caa0; background-color: #f0fdfa; }
+        .arch-header { font-family: 'Kanit', sans-serif; font-size: 24px; font-weight: 600; text-align: center; margin-bottom: 20px; color: #1e293b; }
+        .arch-item { background: white; border: 1px solid #cbd5e1; border-radius: 8px; padding: 15px; margin-bottom: 15px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); display: flex; align-items: center; gap: 15px; }
+        .arch-item i { font-size: 24px; color: #475569; width: 30px; text-align: center;}
+        .arch-item div { display: flex; flex-direction: column; }
+        .arch-item .title { font-weight: 600; color: #0f172a; font-size: 20px;}
+        .arch-item .desc { font-size: 16px; color: #64748b; }
+        
+        .info-box { background-color: #fffbeb; border-left: 6px solid #f59e0b; padding: 20px; border-radius: 8px; margin-top: 20px; width: 100%; box-shadow: 0 2px 4px rgba(0,0,0,0.05);}
+        .info-box p { color: #92400e; margin-bottom: 0; font-size: 20px;}
+        .info-box strong { color: #b45309; }
+
+        .flow-box { transition: all 0.3s ease; }
+        .log-text { margin: 0 0 10px 0; font-size: 20px; color: #94a3b8; transition: 0.3s; font-family: 'Sarabun', sans-serif;}
+        
+        .nav-controls {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 20px;
+            z-index: 100;
+            background: rgba(255,255,255,0.95);
+            padding: 10px 25px;
+            border-radius: 50px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+            align-items: center;
+        }
+        .nav-btn {
+            background: #005088;
+            color: white;
+            border: none;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 20px;
+            transition: all 0.2s;
+        }
+        .nav-btn:hover { background: #11caa0; transform: scale(1.1);}
+        .nav-btn:active { transform: scale(0.95); }
+        .nav-btn:disabled { background: #cbd5e1; cursor: not-allowed; transform: none;}
+        .slide-counter {
+            font-family: 'Kanit', sans-serif;
+            color: #334155;
+            font-size: 20px;
+            font-weight: 600;
+            min-width: 80px;
+            text-align: center;
+        }
+        .keyboard-hint { position: fixed; bottom: 35px; right: 30px; color: rgba(255,255,255,0.4); font-size: 14px; font-family: 'Kanit', sans-serif; pointer-events: none;}
+    </style>
+</head>
+<body>
+
+<div id="presentation-area">
+
+    <!-- Slide 1: Title_Slide -->
+    <div class="slide-container active" id="slide1">
+        <div class="title-layout">
+            <h1>AZ-104: จัดการสิทธิ์และ Identity ของแอปพลิเคชัน</h1>
+            <p class="subtitle">สรุปกระชับ 2 ชั่วโมง สำหรับ Developer และ System Admin<br>(App Reg, Service Principal, Managed Identity & Key Vault)</p>
+        </div>
+    </div>
+
+    <!-- Slide 2: Big Picture Architecture -->
+    <div class="slide-container" id="slide2">
+        <h2 class="slide-title">ภาพรวม: ของพวกนี้มันอยู่ที่ไหนกันบ้าง?</h2>
+        <div class="content-area">
+            <div class="arch-diagram">
+                <div class="arch-box entra">
+                    <div class="arch-header">Microsoft Entra ID (ระบบตัวตนส่วนกลาง)</div>
+                    <div class="arch-item"><i class="fa-solid fa-users"></i><div><span class="title">Users / Groups</span><span class="desc">ตัวตนของคนในองค์กร</span></div></div>
+                    <div class="arch-item"><i class="fa-solid fa-file-signature"></i><div><span class="title">App Registration</span><span class="desc">พิมพ์เขียว (Blueprint) ของแอปพลิเคชัน</span></div></div>
+                    <div class="arch-item" style="border-left: 4px solid #005088;"><i class="fa-solid fa-building-user"></i><div><span class="title">Enterprise App / Service Principal</span><span class="desc">ตัวแทนแอปในระบบ (Instance) ที่พร้อมรับสิทธิ์</span></div></div>
+                </div>
+                <div style="display: flex; align-items: center; color: #94a3b8; font-size: 30px;"><i class="fa-solid fa-arrow-right-arrow-left"></i></div>
+                <div class="arch-box azure">
+                    <div class="arch-header">Azure Subscription (ที่อยู่ของทรัพยากร)</div>
+                    <div class="arch-item"><i class="fa-solid fa-server"></i><div><span class="title">Azure Services (VM, App Service)</span><span class="desc">ที่อยู่ของแอปพลิเคชันที่รันโค้ดของเรา</span></div></div>
+                    <div class="arch-item" style="border-left: 4px solid #11caa0;"><i class="fa-solid fa-id-card-clip"></i><div><span class="title">Managed Identity</span><span class="desc">ตัวตนพิเศษที่ผูกติดกับ Resource ใน Azure</span></div></div>
+                    <div class="arch-item"><i class="fa-solid fa-vault"></i><div><span class="title">Azure Key Vault</span><span class="desc">ตู้เซฟเก็บความลับและรหัสผ่าน</span></div></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 3: Concept of Identity -->
+    <div class="slide-container" id="slide3">
+        <h2 class="slide-title">ปูพื้นฐาน: คำว่า "Identity" (ตัวตน) คืออะไร?</h2>
+        <div class="content-area">
+            <p style="text-align: left; width: 100%; margin-bottom: 20px;">Identity คือ <strong>"บัตรประจำตัว"</strong> ที่เอาไว้บอกระบบรักษาความปลอดภัยว่า <em>"ฉันคือใคร"</em> ก่อนที่จะไปดูต่อว่า <em>"ฉันมีสิทธิ์ทำอะไร"</em> ซึ่งใน Azure แบ่งเป็น 2 กลุ่มหลัก:</p>
+            <div class="two-column tiled">
+                <div>
+                    <h3 style="color: #0f172a;"><i class="fa-solid fa-user"></i> Human Identity (คน)</h3>
+                    <p>ตัวตนสำหรับ <strong>พนักงานหรือผู้ใช้งาน</strong> ที่จับต้องได้</p>
+                    <ul class="bullet-list">
+                        <li>เช่น บัญชีอีเมล (somchai@company.com)</li>
+                        <li>ยืนยันตัวตนด้วย <strong>Username + Password</strong></li>
+                        <li>มักจะมีการใช้ MFA (สแกนนิ้ว/แอปยืนยัน) ร่วมด้วย</li>
+                    </ul>
+                </div>
+                <div style="border: 2px solid #005088;">
+                    <h3><i class="fa-solid fa-robot"></i> Workload Identity (แอปพลิเคชัน)</h3>
+                    <p>ตัวตนสำหรับ <strong>โปรแกรม, โค้ด, หรือเซิร์ฟเวอร์</strong> ที่ต้องคุยกันเอง</p>
+                    <ul class="bullet-list">
+                        <li>เช่น Service Principal (SP) หรือ Managed Identity (MI)</li>
+                        <li>ยืนยันตัวตนด้วย <strong>Secret (รหัส) หรือ Certificate</strong></li>
+                        <li><em>จุดสำคัญ:</em> ไม่สามารถใช้ MFA ได้ เพราะไม่มีคนมากดรับให้!</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 4: Section 1 -->
+    <div class="slide-container" id="slide4">
+        <div class="section-title-layout">
+            <hr>
+            <h2>หมวดที่ 1</h2>
+            <p>App Registration & Enterprise Application<br>(การแจ้งเกิดตัวตนและข้อแตกต่าง)</p>
+        </div>
+    </div>
+
+    <!-- Slide 5: Blueprint vs Instance -->
+    <div class="slide-container" id="slide5">
+        <h2 class="slide-title">ทำความเข้าใจ: พิมพ์เขียว vs ตัวแทนแอป</h2>
+        <div class="content-area">
+            <div class="two-column tiled">
+                <div>
+                    <h3><i class="fa-solid fa-file-signature"></i> App Registration (พิมพ์เขียว)</h3>
+                    <p>การ <strong>"จดทะเบียน"</strong> แอปพลิเคชันเพื่อให้ระบบรู้จัก (ทำครั้งเดียวตอนเริ่มสร้างแอป)</p>
+                    <ul class="bullet-list">
+                        <li>กำหนดรูปแบบการล็อกอิน และสร้าง API Permission</li>
+                        <li>เป็นจุดสร้าง <strong>Credential</strong> (รหัสผ่านของแอป)</li>
+                        <li><strong>Dev</strong> มักจะเป็นคนเข้ามาจัดการส่วนนี้เพื่อตั้งค่า API</li>
+                    </ul>
+                </div>
+                <div>
+                    <h3><i class="fa-solid fa-building-user"></i> Enterprise App (ตัวแทนแอป)</h3>
+                    <p>ร่างโคลนที่เกิดจากพิมพ์เขียว หรือที่เรียกเป็นทางการว่า <strong>Service Principal</strong> ใน Tenant ของเรา</p>
+                    <ul class="bullet-list">
+                        <li>เป็นตัวตนที่มีอยู่จริงในระบบของเรา (Instance)</li>
+                        <li>เอาไว้ให้ Admin กด <strong>"มอบสิทธิ์"</strong> (RBAC) ให้ทำงานใน Subscription </li>
+                        <li><strong>Admin</strong> เป็นคนดูแล เพื่อคุมความปลอดภัยและการเข้าถึง</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 6: Table App Reg vs Ent App -->
+    <div class="slide-container" id="slide6">
+        <h2 class="slide-title">เปรียบเทียบ: App Reg vs Enterprise App</h2>
+        <div class="content-area">
+            <div class="table-layout">
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="width: 20%;">หัวข้อ</th>
+                            <th style="width: 40%;">App Registration (พิมพ์เขียว)</th>
+                            <th style="width: 40%;">Enterprise App / Service Principal (ตัวแทนแอป)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>เปรียบเทียบให้เห็นภาพ</strong></td>
+                            <td>แบบแปลนบ้าน (ดีไซน์ไว้บนกระดาษ)</td>
+                            <td>บ้านที่สร้างเสร็จแล้ว (ตัวตนที่มีอยู่จริง)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>เป้าหมายหลัก</strong></td>
+                            <td>กำหนดคุณสมบัติของแอป และขอสิทธิ์ API</td>
+                            <td>ควบคุมการใช้งานจริงในระบบ (User Access & Policy)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>การมอบหมายสิทธิ์ RBAC (หน้า IAM)</strong></td>
+                            <td><strong>ทำไม่ได้</strong> (เพราะมันเป็นแค่แปลน ไม่มีตัวตนบน Subscription)</td>
+                            <td><strong>ทำได้</strong> (เอาตัวนี้แหละ ไปผูกกับ Role ในหน้า IAM)</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 7: API Permissions vs RBAC -->
+    <div class="slide-container" id="slide7">
+        <h2 class="slide-title">จุดสับสนยอดฮิต: API Permissions กับ Role Assignment ต่างกันยังไง?</h2>
+        <div class="content-area">
+            <div class="table-layout">
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="width: 20%;">หัวข้อ</th>
+                            <th style="width: 40%;">API Permissions (ทำที่หน้า App Reg)</th>
+                            <th style="width: 40%;">Role Assignment / Azure RBAC (ทำที่หน้า IAM)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>คือการขอสิทธิ์เพื่อเข้าถึง...</strong></td>
+                            <td><strong>บริการส่วนกลาง (APIs)</strong><br>เช่น Microsoft Graph (อ่านข้อมูล User/อีเมล)</td>
+                            <td><strong>ทรัพยากรบน Azure (Resources)</strong><br>เช่น Key Vault, Storage Account, Virtual Machine</td>
+                        </tr>
+                        <tr>
+                            <td><strong>ใครเป็นคนจัดการ?</strong></td>
+                            <td><strong>Dev</strong> เป็นคนกด "ขอสิทธิ์" (Add Permission)<br><strong>Admin</strong> เป็นคนกด "อนุมัติ" (Grant Consent)</td>
+                            <td><strong>Admin</strong> เป็นคนเอาตัวแทนแอป (SP/MI) ไปผูกกับ Role ที่ระดับ Resource หรือ Subscription</td>
+                        </tr>
+                        <tr>
+                            <td><strong>การทำงานร่วมกับ Managed Identity</strong></td>
+                            <td>ทำได้ แต่ต้องเขียน PowerShell Script สั่งการ (ทำผ่านหน้า Web Portal ตรงๆ ไม่ได้)</td>
+                            <td>ทำได้ง่ายมาก! กดผ่านหน้า Web Portal ที่เมนู IAM ได้เลย</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="info-box">
+                <p><strong>จำง่ายๆ:</strong> อยากอ่านอีเมล/ข้อมูลคน ไปขอที่หน้า App Reg ... แต่ถ้าอยากหยิบของใน Azure Resource ไปขอที่หน้า IAM</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 8: Section 2 -->
+    <div class="slide-container" id="slide8">
+        <div class="section-title-layout">
+            <hr>
+            <h2>หมวดที่ 2</h2>
+            <p>Service Principal & Managed Identity<br>(ประเภทของตัวตนที่นำไปใช้งานจริง)</p>
+        </div>
+    </div>
+
+    <!-- Slide 9: Credentials Explained -->
+    <div class="slide-container" id="slide9">
+        <h2 class="slide-title">Credential (รหัสผ่านของแอป) คือภาระใหญ่</h2>
+        <div class="content-area" style="justify-content: center;">
+            <div class="tiled-content">
+                <div class="tile" style="flex: 2;">
+                    <p style="margin-bottom: 20px;">เมื่อแอปไม่มีคนมากดรหัสให้ มันจึงต้องใช้ <strong>Credential</strong> แทน ซึ่งมี 2 แบบ:</p>
+                    <ul class="bullet-list" style="margin-bottom: 20px;">
+                        <li><strong>Client Secret:</strong> เหมือนรหัสผ่านแบบข้อความ (String)</li>
+                        <li><strong>Certificate:</strong> เหมือนบัตรประจำตัวดิจิทัล (ปลอดภัยกว่า)</li>
+                    </ul>
+                    <p><strong>ปัญหาที่พบบ่อย (Pain Points):</strong></p>
+                    <ul class="bullet-list">
+                        <li><strong>ฝั่ง Dev:</strong> ต้องเอา Secret ไปฝังในโค้ด (Hardcode) เสี่ยงถูกแฮกถ้ารหัสหลุด</li>
+                        <li><strong>ฝั่ง Admin:</strong> Secret มีวันหมดอายุ ต้องคอยจำ คอยตามมาเปลี่ยน (Rotate) ถ้าลืมเปลี่ยน ระบบพังทันที!</li>
+                    </ul>
+                </div>
+                <div class="tile" style="flex: 1; background-color: #005088; color: white; justify-content: center; align-items: center; text-align: center;">
+                    <i class="fa-solid fa-key" style="font-size: 80px; color: #11caa0; margin-bottom: 20px;"></i>
+                    <h3 style="color: white; margin-bottom: 15px;">โจทย์สำคัญ</h3>
+                    <p style="color: #e2e8f0; font-size: 20px;">ทำยังไงแอปถึงจะยืนยันตัวตนได้ โดยที่เราไม่ต้องปวดหัวกับการจัดการ "รหัสผ่าน"?</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 10: SP vs MI -->
+    <div class="slide-container" id="slide10">
+        <h2 class="slide-title">เลือกร่างตัวแทนแอป 2 แบบ (แอปนอก vs แอปใน)</h2>
+        <div class="content-area">
+            <div class="two-column tiled">
+                <div>
+                    <h3><i class="fa-solid fa-robot"></i> Service Principal (SP)</h3>
+                    <p>ใช้งานได้แบบ <strong>Universal (ครอบจักรวาล)</strong></p>
+                    <ul class="bullet-list">
+                        <li>แอปรันบน Server ออฟฟิศ, AWS, GCP ก็ใช้ SP ได้</li>
+                        <li>แอปต้องรับผิดชอบ <strong>ถือ Credential</strong> มายื่นให้ Azure ตรวจสอบเอง</li>
+                        <li><em>จุดอ่อน:</em> Admin/Dev ยังต้องรับภาระจัดการเรื่องรหัสหลุด/รหัสหมดอายุ</li>
+                    </ul>
+                </div>
+                <div style="border: 2px solid #11caa0;">
+                    <h3><i class="fa-solid fa-id-card-clip"></i> Managed Identity (MI)</h3>
+                    <p>ใช้งานได้ <strong>เฉพาะแอปที่อยู่บน Azure เท่านั้น</strong></p>
+                    <ul class="bullet-list">
+                        <li>เปิดใช้งานที่ตัว Resource ได้เลย (เช่น กดปุ่ม On หน้า VM)</li>
+                        <li><strong>Azure จัดการ Credential ให้อัตโนมัติเบื้องหลัง</strong></li>
+                        <li><em>จุดแข็ง:</em> ไม่มีใครเห็นรหัสผ่าน (Passwordless) ปลอดภัย 100%</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 11: System vs User MI -->
+    <div class="slide-container" id="slide11">
+        <h2 class="slide-title">เจาะลึก Managed Identity: 2 รูปแบบการใช้งาน</h2>
+        <div class="content-area">
+            <p style="text-align: left; width: 100%; margin-bottom: 20px;">เมื่อคุณตัดสินใจใช้ Managed Identity บน Azure คุณจะมี 2 ทางเลือกหลัก:</p>
+            <div class="table-layout">
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="width: 20%;">หัวข้อ</th>
+                            <th style="width: 40%;">System-assigned (แบบผูกติด)</th>
+                            <th style="width: 40%;">User-assigned (แบบอิสระ)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>ลักษณะตัวตน</strong></td>
+                            <td>ผูกติดกับ Resource นั้นแบบ 1 ต่อ 1 (เช่น เกิดมาเพื่อ VM-A เท่านั้น)</td>
+                            <td>เป็นตัวตนลอยๆ (อิสระ) สร้างมาแล้วเอาไปเสียบให้ Resource ได้หลายตัว (1 ต่อ N)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>อายุขัย (Lifecycle)</strong></td>
+                            <td>เกิดพร้อมกัน ตายพร้อมกัน ถ้ายุบ VM-A ทิ้ง ตัวตนนี้จะโดนลบตามทันที</td>
+                            <td>อยู่แยกกัน ถ้ายุบ VM-A ทิ้ง ตัวตนนี้ยังคงอยู่ และเอาไปให้ VM-B ใช้ต่อได้เลย</td>
+                        </tr>
+                        <tr>
+                            <td><strong>การใช้งานจริง</strong></td>
+                            <td>เปิดใช้ง่ายที่สุด แค่ไปหน้า Resource แล้วกด On เหมาะกับงานที่แอปทำหน้าที่เดี่ยวๆ</td>
+                            <td>เหมาะกับสเกลใหญ่ เช่น มี Web Server 5 ตัวที่ต้องดึง Database ตัวเดียวกัน (ประหยัดเวลา Admin ไม่ต้องแอดสิทธิ์ 5 รอบ)</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 12: Section 3 -->
+    <div class="slide-container" id="slide12">
+        <div class="section-title-layout">
+            <hr>
+            <h2>หมวดที่ 3</h2>
+            <p>IAM, Role Assignment & Custom Role<br>(การแปะป้ายสิทธิ์คุมพฤติกรรมแอป)</p>
+        </div>
+    </div>
+
+    <!-- Slide 13: IAM Equation (Animated) -->
+    <div class="slide-container" id="slide13">
+        <h2 class="slide-title">สมการการให้สิทธิ์ (Role Assignment)</h2>
+        <div class="content-area">
+            <p style="text-align: left; width: 100%; margin-bottom: 20px;">การมีตัวตน ไม่ได้แปลว่าเข้าตึกได้ เราต้องไปที่เมนู <strong>Access control (IAM)</strong> เพื่อประกอบสมการ 3 ส่วนนี้เข้าด้วยกัน:</p>
+            
+            <div class="tiled-content" style="margin-bottom: 30px; min-height: 220px;">
+                <!-- Part 1: Who -->
+                <div class="tile" id="iam-part1" style="align-items: center; text-align: center; border: 2px solid #334155; transition: all 0.5s;">
+                    <div class="icon"><i class="fa-solid fa-user-shield" style="color: #334155;"></i></div>
+                    <h3 style="margin-bottom: 10px; color: #334155;">1. Security Principal</h3>
+                    <p><strong>"ใคร"</strong> เป็นคนขอสิทธิ์?</p>
+                    <p style="font-size: 16px; color: #64748b;">(User, Service Principal, Managed Identity)</p>
+                </div>
+                
+                <div id="iam-plus1" style="display: flex; align-items: center; font-size: 30px; color: #94a3b8; opacity: 0; transition: opacity 0.5s;"><i class="fa-solid fa-plus"></i></div>
+                
+                <!-- Part 2: What -->
+                <div class="tile" id="iam-part2" style="align-items: center; text-align: center; border: 2px solid #005088; opacity: 0; transform: translateY(20px); transition: all 0.5s;">
+                    <div class="icon"><i class="fa-solid fa-list-check" style="color: #005088;"></i></div>
+                    <h3 style="margin-bottom: 10px; color: #005088;">2. Role Definition</h3>
+                    <p><strong>"ทำอะไรได้บ้าง"</strong>?</p>
+                    <p style="font-size: 16px; color: #64748b;">(เช่น Reader, Contributor, Secrets User)</p>
+                </div>
+                
+                <div id="iam-plus2" style="display: flex; align-items: center; font-size: 30px; color: #94a3b8; opacity: 0; transition: opacity 0.5s;"><i class="fa-solid fa-plus"></i></div>
+                
+                <!-- Part 3: Where -->
+                <div class="tile" id="iam-part3" style="align-items: center; text-align: center; border: 2px solid #11caa0; opacity: 0; transform: translateY(20px); transition: all 0.5s;">
+                    <div class="icon"><i class="fa-solid fa-bullseye" style="color: #11caa0;"></i></div>
+                    <h3 style="margin-bottom: 10px; color: #11caa0;">3. Scope</h3>
+                    <p><strong>"ที่ไหน"</strong> ขอบเขตแค่ไหน?</p>
+                    <p style="font-size: 16px; color: #64748b;">(Subscription, Resource Group หรือ ตัว Resource)</p>
+                </div>
+            </div>
+
+            <button onclick="startIamAnimation()" id="btn-iam-flow" style="background: #f59e0b; color: white; border: none; padding: 12px 25px; border-radius: 8px; font-size: 20px; cursor: pointer; font-family: 'Kanit'; box-shadow: 0 4px 6px rgba(0,0,0,0.1); margin-bottom: 15px;">
+                <i class="fa-solid fa-magic"></i> คลิกเพื่อประกอบสมการ
+            </button>
+
+            <div id="iam-result" class="info-box" style="opacity: 0; transform: scale(0.95); transition: all 0.5s; text-align: center; background-color: #ecfdf5; border-left-color: #10b981;">
+                <p style="color: #065f46; font-weight: bold; font-size: 24px;"><i class="fa-solid fa-check-circle"></i> ได้ผลลัพธ์เป็น "Role Assignment" (การผูกสิทธิ์สำเร็จ!)</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 14: Built-in vs Custom -->
+    <div class="slide-container" id="slide14">
+        <h2 class="slide-title">Built-in Role vs Custom Role</h2>
+        <div class="content-area">
+            <div class="table-layout">
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="width: 25%;">หัวข้อ</th>
+                            <th style="width: 37.5%;">Built-in Role (สำเร็จรูป)</th>
+                            <th style="width: 37.5%;">Custom Role (สั่งตัด)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>คืออะไร?</strong></td>
+                            <td>Role ที่ Azure เตรียมไว้ให้พร้อมใช้งาน (มีหลายร้อยแบบ) เช่น Owner, Reader, Key Vault Secrets User</td>
+                            <td>Role ที่เราต้องเขียน JSON โค้ดกำหนด Action ขึ้นมาเอง</td>
+                        </tr>
+                        <tr>
+                            <td><strong>ข้อดี / ข้อจำกัด</strong></td>
+                            <td>ใช้งานง่าย สะดวก แต่บางครั้งอาจให้สิทธิ์ "กว้างเกินไป" กว่าที่แอปจำเป็นต้องใช้จริง</td>
+                            <td>เจาะจงสิทธิ์ได้เป๊ะตามหลัก <strong>Least Privilege</strong> แต่ต้องคอยดูแลบำรุงรักษาเองเวลา Service อัปเดต</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 15: Section 4 -->
+    <div class="slide-container" id="slide15">
+        <div class="section-title-layout">
+            <hr>
+            <h2>หมวดที่ 4</h2>
+            <p>Azure Key Vault & Access Policy vs Azure RBAC<br>(ปลายทางและการตรวจสอบสิทธิ์เพื่อดึงความลับ)</p>
+        </div>
+    </div>
+
+    <!-- Slide 16: Key Vault -->
+    <div class="slide-container" id="slide16">
+        <h2 class="slide-title">Azure Key Vault: ตู้เซฟนิรภัย</h2>
+        <div class="content-area">
+            <div class="two-column" style="gap: 30px;">
+                <div style="display: flex; flex-direction: column; justify-content: center;">
+                    <p>เป้าหมายยอดฮิตของการให้สิทธิ์แอป คือการให้แอปเดินไปหยิบความลับจากตู้เซฟ แทนการฝังรหัสไว้ในโค้ด</p>
+                    <p><strong>ในตู้เซฟเก็บอะไรบ้าง?</strong></p>
+                    <ul class="bullet-list">
+                        <li><strong>Secrets:</strong> Connection String ของ Database, API Keys (ฮิตสุด)</li>
+                        <li><strong>Keys:</strong> กุญแจสำหรับการเข้ารหัสลับข้อมูล (Encryption)</li>
+                        <li><strong>Certificates:</strong> ใบรับรอง SSL/TLS</li>
+                    </ul>
+                </div>
+                <div class="tiled-content" style="flex-direction: column; gap: 20px;">
+                    <div class="tile" style="padding: 20px; flex: none;">
+                        <h3 style="font-size: 22px; margin-bottom: 5px;"><i class="fa-solid fa-code" style="color: #11caa0;"></i> ประโยชน์สำหรับ Dev:</h3>
+                        <p style="font-size: 18px; margin:0;">ไม่ต้องฮาร์ดโค้ดรหัส แค่เขียนโค้ดสั่งให้แอปไปดึงจาก Key Vault</p>
+                    </div>
+                    <div class="tile" style="padding: 20px; flex: none;">
+                        <h3 style="font-size: 22px; margin-bottom: 5px;"><i class="fa-solid fa-user-lock" style="color: #11caa0;"></i> ประโยชน์สำหรับ Admin:</h3>
+                        <p style="font-size: 18px; margin:0;">รหัสผ่านรวมอยู่ที่เดียว อยากเปลี่ยนรหัสก็แก้ที่ตู้เซฟ โค้ดแอปไม่พัง</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 17: Access Policy vs RBAC -->
+    <div class="slide-container" id="slide17">
+        <h2 class="slide-title">วิธีคุมสิทธิ์หน้าตู้เซฟ (ใครเปิดเซฟได้บ้าง?)</h2>
+        <div class="content-area">
+            <p style="text-align: left; width: 100%; margin-bottom: 20px;">เมื่อแอป (ที่ได้ Role มาแล้ว) เดินมาถึงตู้เซฟ Key Vault จะตรวจบัตรด้วย 2 ระบบ (เลือกใช้อย่างใดอย่างหนึ่ง):</p>
+            <div class="table-layout">
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="width: 20%;">หัวข้อ</th>
+                            <th style="width: 40%;">Access Policy (แบบดั้งเดิม)</th>
+                            <th style="width: 40%;">Azure RBAC (Best Practice แบบใหม่)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>สถานที่ตั้งค่า</strong></td>
+                            <td>ไปตั้งค่าที่เมนู Access Policies ภายใน Key Vault นั้นๆ โดยตรง</td>
+                            <td>ไปตั้งค่าที่หน้า <strong>IAM (Role Assignment)</strong> ที่เดียวกับ Resource อื่นๆ</td>
+                        </tr>
+                        <tr>
+                            <td><strong>การบริหารจัดการ</strong></td>
+                            <td>ยุ่งยาก ถ้ามี 50 ตู้เซฟ ต้องเข้าไปกดแอดสิทธิ์ทีละตู้</td>
+                            <td>จัดการง่ายรวมศูนย์ ให้สิทธิ์ระดับ Management Group ทีเดียวครอบคลุมทุกตู้เซฟได้</td>
+                        </tr>
+                        <tr>
+                            <td><strong>ข้อแนะนำ</strong></td>
+                            <td>เหมาะกับระบบเก่าที่ตั้งค่าไว้นานแล้ว</td>
+                            <td><strong>แนะนำให้ใช้ (Recommended)</strong> สะดวกกับ Admin ในระยะยาว</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 18: Wrap Up (Interactive Flow) -->
+    <div class="slide-container" id="slide18">
+        <h2 class="slide-title">สรุป Flow: การทำงานจริงเบื้องหลัง (Interactive)</h2>
+        <div class="content-area" style="justify-content: flex-start; padding-top: 10px;">
+            
+            <!-- Animation Area -->
+            <div style="position: relative; width: 1000px; height: 320px; background: #f8fafc; border-radius: 12px; border: 1px dashed #cbd5e1; margin-bottom: 25px;">
+                
+                <svg width="1000" height="320" style="position: absolute; top: 0; left: 0; pointer-events: none;">
+                    <path d="M 105 160 L 860 70" stroke="#cbd5e1" stroke-width="3" stroke-dasharray="8,8" fill="none"/>
+                    <path d="M 105 160 L 860 250" stroke="#cbd5e1" stroke-width="3" stroke-dasharray="8,8" fill="none"/>
+                    <path d="M 105 160 L 490 245" stroke="#cbd5e1" stroke-width="3" stroke-dasharray="8,8" fill="none"/>
+                </svg>
+
+                <div id="node-app" class="flow-box" style="position: absolute; top: 110px; left: 30px; background: white; border: 3px solid #334155; border-radius: 12px; padding: 15px; text-align: center; width: 150px; z-index: 2;">
+                    <i class="fa-solid fa-server" style="font-size: 35px; color: #3b82f6; margin-bottom: 5px;"></i><br>
+                    <strong style="font-size: 18px;">1. Web App</strong><br>
+                    <span style="font-size: 14px; color: #64748b;">(มี Managed Identity)</span>
+                </div>
+                
+                <div id="node-db" class="flow-box" style="position: absolute; top: 200px; left: 400px; background: #eef2ff; border: 3px solid #6366f1; border-radius: 12px; padding: 15px; text-align: center; width: 180px; z-index: 2;">
+                    <i class="fa-solid fa-database" style="font-size: 35px; color: #6366f1; margin-bottom: 5px;"></i><br>
+                    <strong style="font-size: 18px;">4. Azure SQL (DB)</strong><br>
+                    <span style="font-size: 14px; color: #64748b;">(เป้าหมายปลายทาง)</span>
+                </div>
+
+                <div id="node-entra" class="flow-box" style="position: absolute; top: 20px; left: 750px; background: #f0f6ff; border: 3px solid #005088; border-radius: 12px; padding: 15px; text-align: center; width: 220px; z-index: 2;">
+                    <i class="fa-brands fa-microsoft" style="font-size: 35px; color: #005088; margin-bottom: 5px;"></i><br>
+                    <strong style="font-size: 18px;">2. Microsoft Entra ID</strong><br>
+                    <span style="font-size: 14px; color: #64748b;">(ระบบตรวจตัวตน)</span>
+                </div>
+                
+                <div id="node-kv" class="flow-box" style="position: absolute; top: 200px; left: 750px; background: #f0fdfa; border: 3px solid #11caa0; border-radius: 12px; padding: 15px; text-align: center; width: 220px; z-index: 2;">
+                    <i class="fa-solid fa-vault" style="font-size: 35px; color: #11caa0; margin-bottom: 5px;"></i><br>
+                    <strong style="font-size: 18px;">3. Azure Key Vault</strong><br>
+                    <span style="font-size: 14px; color: #64748b;">(ตรวจสอบ Role/IAM)</span>
+                </div>
+
+                <!-- Traffic Dot -->
+            <div id="traffic-dot" style="position: absolute; left: 0; top: 0; transform: translate(105px, 160px); opacity: 0; z-index: 10;">
+                <div style="position: relative;">
+                    <i id="traffic-icon" class="fa-solid fa-envelope" style="color: #f59e0b; font-size: 28px; position: absolute; top: -14px; left: -14px; text-shadow: 0 2px 5px rgba(0,0,0,0.2);"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Controls and Logs -->
+        <div style="width: 1000px; display: flex; gap: 30px; align-items: center;">
+            <div style="display: flex; flex-direction: column; gap: 15px; flex-shrink: 0; min-width: 220px; background: white; padding: 20px; border-radius: 12px; border: 1px solid #e2e8f0; box-shadow: 0 4px 6px rgba(0,0,0,0.05);">
+                <div style="display: flex; gap: 12px; justify-content: center; align-items: center;">
+                    <button onclick="flowControls.reset()" class="nav-btn" title="เริ่มใหม่ (Stop)" style="width: 40px; height: 40px; background: #64748b; font-size: 16px;"><i class="fa-solid fa-stop"></i></button>
+                    <button onclick="flowControls.prev()" class="nav-btn" title="ย้อนกลับสเต็ป" style="width: 40px; height: 40px; background: #005088; font-size: 16px;"><i class="fa-solid fa-backward-step"></i></button>
+                    <button onclick="flowControls.togglePlay()" id="btn-flow-play" class="nav-btn" title="เล่น/หยุด (Play/Pause)" style="width: 55px; height: 55px; background: #11caa0; font-size: 24px; box-shadow: 0 4px 10px rgba(17,202,160,0.4);"><i class="fa-solid fa-play"></i></button>
+                    <button onclick="flowControls.next()" class="nav-btn" title="ถัดไปสเต็ป" style="width: 40px; height: 40px; background: #005088; font-size: 16px;"><i class="fa-solid fa-forward-step"></i></button>
+                </div>
+                <div style="text-align: center; color: #334155; font-family: 'Kanit'; font-weight: 500; font-size: 18px;" id="flow-step-text">สถานะ: รอเริ่มต้น (0/8)</div>
+            </div>
+            <div style="flex-grow: 1; background: white; border: 1px solid #e2e8f0; border-radius: 8px; padding: 15px 20px; box-shadow: inset 0 2px 4px rgba(0,0,0,0.02);">
+                <p id="log1" class="log-text" style="font-size: 18px; margin-bottom: 6px;">1. Web App ขอ Access Token จากส่วนกลาง (Entra ID)</p>
+                    <p id="log2" class="log-text" style="font-size: 18px; margin-bottom: 6px;">2. Entra ID ตรวจสอบตัวตน และออก Token ให้ (มอบบัตรผ่าน)</p>
+                    <p id="log3" class="log-text" style="font-size: 18px; margin-bottom: 6px;">3. Web App นำ Token เดินไปยื่นให้ตู้เซฟ (Key Vault)</p>
+                    <p id="log4" class="log-text" style="font-size: 18px; margin-bottom: 6px;">4. Key Vault ตรวจเช็ค Azure RBAC ว่าแอปนี้มีสิทธิ์ดึงรหัสหรือไม่</p>
+                    <p id="log5" class="log-text" style="font-size: 18px; margin-bottom: 6px;">5. สิทธิ์ถูกต้อง! Key Vault มอบ Secret ให้แอป</p>
+                    <p id="log6" class="log-text" style="font-size: 18px; margin-bottom: 0;">6. แอปนำ Secret (รหัสผ่าน) ไปเชื่อมต่อ Database สำเร็จ!</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<div class="nav-controls">
+    <button class="nav-btn" id="prevBtn" title="Previous Slide"><i class="fa-solid fa-chevron-left"></i></button>
+    <div class="slide-counter" id="slideCounter">1 / 18</div>
+    <button class="nav-btn" id="nextBtn" title="Next Slide"><i class="fa-solid fa-chevron-right"></i></button>
+</div>
+<div class="keyboard-hint"><i class="fa-regular fa-keyboard"></i> ใช้ปุ่มลูกศรซ้าย/ขวา เพื่อเปลี่ยนหน้า</div>
+
+<script>
+    // --- Slide Navigation Logic ---
+    let currentSlideIndex = 0;
+    const slides = document.querySelectorAll('.slide-container');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const counter = document.getElementById('slideCounter');
+
+    function showSlide(index) {
+        slides.forEach((slide, i) => {
+            slide.classList.remove('active');
+            if(i === index) slide.classList.add('active');
+        });
+        prevBtn.disabled = index === 0;
+        nextBtn.disabled = index === slides.length - 1;
+        counter.innerText = `${index + 1} / ${slides.length}`;
+    }
+
+    prevBtn.addEventListener('click', () => { if(currentSlideIndex > 0) { currentSlideIndex--; showSlide(currentSlideIndex); } });
+    nextBtn.addEventListener('click', () => { if(currentSlideIndex < slides.length - 1) { currentSlideIndex++; showSlide(currentSlideIndex); } });
+    
+    // Keyboard support
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight' || e.key === ' ') {
+            if(currentSlideIndex < slides.length - 1) { currentSlideIndex++; showSlide(currentSlideIndex); }
+        } else if (e.key === 'ArrowLeft') {
+            if(currentSlideIndex > 0) { currentSlideIndex--; showSlide(currentSlideIndex); }
+        }
+    });
+
+    // --- Auto-Scaling Logic (Fit to screen) ---
+    function scalePresentation() {
+        const pArea = document.getElementById('presentation-area');
+        // Base resolution of slides is 1280x720
+        const scaleX = window.innerWidth / 1280;
+        const scaleY = window.innerHeight / 720;
+        // Take the smallest scale to fit within viewport, leaving a 5% margin
+        const scale = Math.min(scaleX, scaleY) * 0.95;
+        
+        slides.forEach(slide => {
+            slide.style.transform = `scale(${scale})`;
+        });
+    }
+
+    window.addEventListener('resize', scalePresentation);
+    
+    // Initialize
+    showSlide(0);
+    scalePresentation();
+
+    // --- Interactive Flow Logic (State Machine แบบควบคุมได้) ---
+    const flowStates = [
+        { dotOpacity: 0, dotPos: 'translate(105px, 160px)', icon: 'fa-envelope', app: 'normal', entra: 'normal', kv: 'normal', db: 'normal', log: 0, text: "รอเริ่มต้น (0/8)" },
+        { dotOpacity: 1, dotPos: 'translate(860px, 70px)', icon: 'fa-envelope', app: 'warning', entra: 'normal', kv: 'normal', db: 'normal', log: 1, logColor: '#005088', text: "ขอ Token (1/8)" },
+        { dotOpacity: 1, dotPos: 'translate(860px, 70px)', icon: 'fa-ticket', app: 'normal', entra: 'warning-lg', kv: 'normal', db: 'normal', log: 2, logColor: '#005088', text: "Entra ออก Token (2/8)" },
+        { dotOpacity: 1, dotPos: 'translate(105px, 160px)', icon: 'fa-ticket', app: 'warning', entra: 'normal', kv: 'normal', db: 'normal', log: 2, logColor: '#005088', text: "รับ Token (3/8)" },
+        { dotOpacity: 1, dotPos: 'translate(860px, 250px)', icon: 'fa-ticket', app: 'warning', entra: 'normal', kv: 'normal', db: 'normal', log: 3, logColor: '#005088', text: "ยื่นตั๋วให้ตู้เซฟ (4/8)" },
+        { dotOpacity: 1, dotPos: 'translate(860px, 250px)', icon: 'fa-shield-halved', app: 'normal', entra: 'normal', kv: 'warning-lg', db: 'normal', log: 4, logColor: '#11caa0', text: "ตรวจ RBAC (5/8)" },
+        { dotOpacity: 1, dotPos: 'translate(105px, 160px)', icon: 'fa-key', app: 'normal', entra: 'normal', kv: 'warning-lg', db: 'normal', log: 5, logColor: '#22c55e', text: "มอบ Secret (6/8)" },
+        { dotOpacity: 1, dotPos: 'translate(490px, 245px)', icon: 'fa-database', app: 'warning', entra: 'normal', kv: 'normal', db: 'warning-lg', log: 6, logColor: '#6366f1', text: "เชื่อมต่อ DB (7/8)" },
+        { dotOpacity: 0, dotPos: 'translate(490px, 245px)', icon: 'fa-database', app: 'success', entra: 'normal', kv: 'normal', db: 'normal', log: 6, logColor: '#6366f1', text: "สำเร็จ! (8/8)" }
+    ];
+
+    const flowStyles = {
+        'normal': { transform: 'scale(1)', boxShadow: 'none' }, 
+        'warning': { borderColor: '#f59e0b', transform: 'scale(1)', boxShadow: '0 0 15px rgba(245, 158, 11, 0.4)' },
+        'warning-lg': { borderColor: '#f59e0b', transform: 'scale(1.05)', boxShadow: '0 0 15px rgba(245, 158, 11, 0.4)' },
+        'success': { borderColor: '#22c55e', transform: 'scale(1.05)', boxShadow: '0 0 15px rgba(34, 197, 94, 0.4)' }
+    };
+
+    const nodeDefaults = { app: '#334155', entra: '#005088', kv: '#11caa0', db: '#6366f1' };
+
+    const flowControls = {
+        step: 0,
+        isPlaying: false,
+        timer: null,
+        togglePlay() {
+            this.isPlaying = !this.isPlaying;
+            const btn = document.getElementById('btn-flow-play');
+            btn.innerHTML = this.isPlaying ? '<i class="fa-solid fa-pause"></i>' : '<i class="fa-solid fa-play"></i>';
+            btn.style.background = this.isPlaying ? '#f59e0b' : '#11caa0';
+            btn.style.boxShadow = this.isPlaying ? '0 4px 10px rgba(245, 158, 11, 0.4)' : '0 4px 10px rgba(17,202,160,0.4)';
+            
+            if (this.isPlaying) {
+                if (this.step >= flowStates.length - 1) { this.step = 0; this.render(0); }
+                this.scheduleNext();
+            } else {
+                clearTimeout(this.timer);
+            }
+        },
+        scheduleNext() {
+            this.timer = setTimeout(() => {
+                if (!this.isPlaying) return;
+                if (this.step < flowStates.length - 1) {
+                    this.step++;
+                    this.render(this.step);
+                    this.scheduleNext();
+                } else {
+                    this.pause();
+                    document.getElementById('btn-flow-play').innerHTML = '<i class="fa-solid fa-rotate-right"></i>';
+                }
+            }, 1800); // ดีเลย์ 1.8 วินาทีต่อสเต็ป ให้คนดูมองทัน
+        },
+        next() { this.pause(); if (this.step < flowStates.length - 1) { this.step++; this.render(this.step); } },
+        prev() { this.pause(); if (this.step > 0) { this.step--; this.render(this.step); } },
+        reset() { this.pause(); this.step = 0; this.render(0); },
+        pause() {
+            this.isPlaying = false;
+            clearTimeout(this.timer);
+            const btn = document.getElementById('btn-flow-play');
+            btn.innerHTML = '<i class="fa-solid fa-play"></i>';
+            btn.style.background = '#11caa0';
+            btn.style.boxShadow = '0 4px 10px rgba(17,202,160,0.4)';
+        },
+        render(index) {
+            const state = flowStates[index];
+            document.getElementById('flow-step-text').innerText = `สถานะ: ${state.text}`;
+            
+            const dot = document.getElementById('traffic-dot');
+            dot.style.transition = index === 0 ? 'none' : 'transform 1s ease-in-out, opacity 0.3s';
+            dot.style.opacity = state.dotOpacity;
+            dot.style.transform = state.dotPos;
+            
+            document.getElementById('traffic-icon').className = `fa-solid ${state.icon}`;
+            
+            const applyStyle = (nodeId, styleKey, defaultColor) => {
+                const el = document.getElementById(`node-${nodeId}`);
+                const style = flowStyles[styleKey];
+                el.style.borderColor = style.borderColor || defaultColor;
+                el.style.transform = style.transform;
+                el.style.boxShadow = style.boxShadow;
+            };
+            
+            applyStyle('app', state.app, nodeDefaults.app);
+            applyStyle('entra', state.entra, nodeDefaults.entra);
+            applyStyle('kv', state.kv, nodeDefaults.kv);
+            applyStyle('db', state.db, nodeDefaults.db);
+            
+            for(let i=1; i<=6; i++) {
+                let el = document.getElementById('log'+i);
+                if (i === state.log) {
+                    el.style.color = state.logColor; el.style.fontWeight = '700'; el.style.borderLeft = `4px solid ${state.logColor}`; el.style.paddingLeft = '10px';
+                } else if (i < state.log) {
+                    // ข้อความอดีต (ทำไปแล้ว)
+                    el.style.color = '#475569'; el.style.fontWeight = '400'; el.style.borderLeft = 'none'; el.style.paddingLeft = '0';
+                } else {
+                    // ข้อความอนาคต (ยังไม่ทำ)
+                    el.style.color = '#94a3b8'; el.style.fontWeight = '400'; el.style.borderLeft = 'none'; el.style.paddingLeft = '0';
+                }
+            }
+        }
+    };
+
+    // --- IAM Equation Animation (For Slide 13) ---
+    function startIamAnimation() {
+        const btn = document.getElementById('btn-iam-flow');
+        const p2 = document.getElementById('iam-part2');
+        const p3 = document.getElementById('iam-part3');
+        const plus1 = document.getElementById('iam-plus1');
+        const plus2 = document.getElementById('iam-plus2');
+        const result = document.getElementById('iam-result');
+
+        // Reset
+        btn.disabled = true;
+        p2.style.opacity = '0'; p2.style.transform = 'translateY(20px)';
+        p3.style.opacity = '0'; p3.style.transform = 'translateY(20px)';
+        plus1.style.opacity = '0'; plus2.style.opacity = '0';
+        result.style.opacity = '0'; result.style.transform = 'scale(0.95)';
+
+        // Step 1: Show "+ Role"
+        setTimeout(() => {
+            plus1.style.opacity = '1';
+            p2.style.opacity = '1';
+            p2.style.transform = 'translateY(0)';
+            
+            // Step 2: Show "+ Scope"
+            setTimeout(() => {
+                plus2.style.opacity = '1';
+                p3.style.opacity = '1';
+                p3.style.transform = 'translateY(0)';
+                
+                // Step 3: Show Result
+                setTimeout(() => {
+                    result.style.opacity = '1';
+                    result.style.transform = 'scale(1)';
+                    
+                    btn.disabled = false;
+                    btn.innerHTML = '<i class="fa-solid fa-rotate-right"></i> เล่นซ้ำ';
+                }, 1000);
+            }, 1200);
+        }, 500);
+    }
+</script>
+
+</body>
+</html>
